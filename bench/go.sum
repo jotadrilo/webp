@@ -2,6 +2,8 @@ github.com/ebitengine/purego v0.10.1 h1:dewVBCBT2GaMu1SrNTYxQhgQBethzfhiwvZiLGP/
 github.com/ebitengine/purego v0.10.1/go.mod h1:iIjxzd6CiRiOG0UyXP+V1+jWqUXVjPKLAI0mRfJZTmQ=
 github.com/eringen/gowebper v0.1.2 h1:9rvIvlTK+CiMuc+cTC3Ozzsz6e3e1rOo7z3kSfWnPT4=
 github.com/eringen/gowebper v0.1.2/go.mod h1:B12vKXoit3pdxVagJNqmnQ/SDciA+UjYRnhn4dAIxNk=
+github.com/eringen/gowebper v0.1.3 h1:U78f9qkr5NwEE/LsbBQLR/rGuk6M6pzROXfN0LvOFe4=
+github.com/eringen/gowebper v0.1.3/go.mod h1:B12vKXoit3pdxVagJNqmnQ/SDciA+UjYRnhn4dAIxNk=
 github.com/gen2brain/vpx v0.2.2 h1:kRCIx6Y2LsTe8hercAfhER2QbeHYnBOetovy4pkC4V0=
 github.com/gen2brain/vpx v0.2.2/go.mod h1:EVIdqguMSiapbtjDm4AWgFgYYJ4d+k8trXqjxYZ/4XE=
 github.com/gen2brain/webp v0.6.4 h1:SUDdmxADOAiPQ+5ylNmuHhuYf2dOi0KgKZHL5vpVCNU=
