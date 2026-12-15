@@ -66332,33 +66332,59 @@ func (m *Module) _VP8LOptimizeSampling(v0, v1, v2, v3, v4 int32) {
 	}
 }
 func (m *Module) _memcmp(v0, v1, v2 int32) int32 {
-	var v3, v4, v5 int32
-	v3 = i32(0)
-	if v2 == 0 {
+	var v3, v4, v5 int64
+	var v6, v7, v8 int32
+	if uint32(v2) < uint32(i32(8)) {
 		goto l0
 	}
 l2:
 	{
-		t0 := int32(m.memory[uint64(uint32(v0))])
-		v4 = t0
-		t1 := int32(m.memory[uint64(uint32(v1))])
-		t2 := v4
-		v5 = t1
-		if t2 != v5 {
+		t0 := int64(load64(m.memory, uint64(uint32(v0))))
+		v3 = t0
+		t1 := int64(load64(m.memory, uint64(uint32(v1))))
+		t2 := v3
+		v4 = t1
+		if t2 == v4 {
 			goto l1
+		}
+		t3 := v3
+		v5 = int64(bits.TrailingZeros64(uint64(v4^v3))) & i64(56)
+		return int32(i64_shr_u(t3, v5))&i32(255) - int32(i64_shr_u(v4, v5))&i32(255)
+	}
+l1:
+	v1 = v1 + i32(8)
+	v0 = v0 + i32(8)
+	v2 = v2 + i32(-8)
+	if uint32(v2) > uint32(i32(7)) {
+		goto l2
+	}
+l0:
+	v6 = i32(0)
+	if v2 == 0 {
+		goto l3
+	}
+l5:
+	{
+		t4 := int32(m.memory[uint64(uint32(v0))])
+		v7 = t4
+		t5 := int32(m.memory[uint64(uint32(v1))])
+		t6 := v7
+		v8 = t5
+		if t6 != v8 {
+			goto l4
 		}
 		v1 = v1 + i32(1)
 		v0 = v0 + i32(1)
 		v2 = v2 + i32(-1)
 		if v2 != 0 {
-			goto l2
+			goto l5
 		}
-		goto l0
+		goto l3
 	}
-l1:
-	v3 = v4 - v5
-l0:
-	return v3
+l4:
+	v6 = v7 - v8
+l3:
+	return v6
 }
 func (m *Module) _MaxDiffsForRow(v0, v1, v2, v3, v4 int32) {
 	var v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16 int32
@@ -68720,146 +68746,149 @@ func (m *Module) _qsort(v0, v1, v2, v3 int32) {
 		v5 = i32(0)
 		v1 = i32(1)
 		v6 = i32(1)
-	l9:
-		{
-			if v6&i32(3) != i32(3) {
-				goto l4
-			}
-			m._sift(v0, v2, v3, v1, v4)
-			v6 = v5<<30 | int32(uint32(v6)>>2)
-			v1 = v1 + i32(2)
-			v5 = int32(uint32(v5) >> 2)
-			goto l5
-		l4:
-			{
-				t5 := v4
-				v9 = v1 + i32(-1)
-				t6 := int32(load32(m.memory, uint64(uint32(t5+v9<<2))))
-				if uint32(t6) < uint32(v7) {
-					goto l6
-				}
-				m._trinkle(v0, v2, v3, v6, v5, v1, i32(0), v4)
-				goto l7
-			}
-		l6:
-			m._sift(v0, v2, v3, v1, v4)
-		l7:
-			if v1 != i32(1) {
-				goto l8
-			}
-			v5 = v5<<1 | int32(uint32(v6)>>31)
-			v6 = v6 << 1
-			v1 = i32(0)
-			goto l5
-		l8:
-			t7 := v6
-			t8 := v5
-			var p9 int32
-			if uint32(v9) > uint32(i32(31)) {
-				p9 = 1
-			}
-			v10 = p9
-			p10 := t8
-			if v10 != 0 {
-				p10 = t7
-			}
-			p11 := v9
-			if v10 != 0 {
-				p11 = v1 + i32(-33)
-			}
-			v1 = p11
-			t13 := i32_shl(p10, v1)
-			p12 := v6
-			if v10 != 0 {
-				p12 = i32(0)
-			}
-			v6 = p12
-			v5 = t13 | i32_shr_u(v6, i32(32)-v1)
-			v6 = i32_shl(v6, v1)
-			v1 = i32(1)
+	l12:
+		if v6&i32(3) != i32(3) {
+			goto l4
 		}
+		m._sift(v0, v2, v3, v1, v4)
+		v9 = v5<<30 | int32(uint32(v6)>>2)
+		v1 = v1 + i32(2)
+		v5 = int32(uint32(v5) >> 2)
+		goto l5
+	l4:
+		{
+			t5 := v4
+			v10 = v1 + i32(-1)
+			t6 := int32(load32(m.memory, uint64(uint32(t5+v10<<2))))
+			if uint32(t6) < uint32(v7) {
+				goto l6
+			}
+			m._trinkle(v0, v2, v3, v6, v5, v1, i32(0), v4)
+			goto l7
+		}
+	l6:
+		m._sift(v0, v2, v3, v1, v4)
+	l7:
+		if v1 != i32(1) {
+			goto l8
+		}
+		v5 = v5<<1 | int32(uint32(v6)>>31)
+		v9 = v6 << 1
+		v1 = i32(0)
+		goto l5
+	l8:
+		if uint32(v10) >= uint32(i32(32)) {
+			goto l9
+		}
+		v9 = v6
+		goto l10
+	l9:
+		v9 = i32(0)
+		v10 = v1 + i32(-33)
+		if v10 == 0 {
+			goto l11
+		}
+		v5 = v6
+	l10:
+		v5 = i32_shr_u(v9, i32(32)-v10) | i32_shl(v5, v10)
+		v9 = i32_shl(v9, v10)
+		v1 = i32(1)
+		goto l5
+	l11:
+		v1 = i32(1)
+		v5 = v6
 	l5:
 		v7 = v7 - v2
-		v6 = v6 | i32(1)
+		v6 = v9 | i32(1)
 		v0 = v0 + v2
 		if uint32(v0) < uint32(v8) {
-			goto l9
+			goto l12
 		}
 	l3:
 		m._trinkle(v0, v2, v3, v6, v5, v1, i32(0), v4)
 		if v1 != i32(1) {
-			goto l10
+			goto l13
 		}
 		if v6 != i32(1) {
-			goto l10
+			goto l13
 		}
 		if v5 == 0 {
 			goto l0
 		}
-	l10:
-		t14 := v0
-		v10 = i32(0) - v2
-		v0 = t14 + v10
-	l17:
-		if v1 > i32(1) {
-			v7 = v1 + i32(-1)
-			t15 := v0
-			t16 := v4
-			v1 = v1 + i32(-2)
-			t17 := int32(load32(m.memory, uint64(uint32(t16+v1<<2))))
-			t18 := t15 - t17
-			t19 := v2
-			t20 := v3
-			v8 = int32(uint32(v6) >> 30)
-			v6 = v8<<31 | v6<<1&i32(0x7ffffffe) ^ i32(3)
-			t21 := v6
-			v5 = v5<<2 | v8
-			m._trinkle(t18, t19, t20, t21, int32(uint32(v5)>>1), v7, i32(1), v4)
-			t22 := v0
-			t23 := v2
-			t24 := v3
-			v6 = v6<<1 | i32(1)
-			m._trinkle(t22, t23, t24, v6, v5, v1, i32(1), v4)
-			goto l16
-		}
-		v7 = int32(bits.TrailingZeros32(uint32(v6 + i32(-1))))
-		if v7 != 0 {
-			v9 = i32(32)
-			if uint32(v7) >= uint32(i32(32)) {
+	l13:
+		t7 := v0
+		v8 = i32(0) - v2
+		v0 = t7 + v8
+	l21:
+		{
+			if v1 > i32(1) {
 				goto l14
 			}
-			v9 = v7
-			v8 = v5
-			v5 = v6
-			goto l15
-		}
-		v7 = int32(bits.TrailingZeros32(uint32(v5)))
-		if v7 == 0 {
+			if v6 == i32(1) {
+				goto l15
+			}
+			v9 = v5
+			v10 = int32(bits.TrailingZeros32(uint32(v6 + i32(-1))))
+			v7 = v10
+			goto l16
+		l15:
+			if v5 != 0 {
+				goto l17
+			}
+			v6 = i32(1)
+			v10 = i32(0)
 			v9 = i32(0)
-			v8 = v5
-			v5 = v6
 			v7 = i32(0)
-			goto l15
+			goto l16
+		l17:
+			v10 = i32(32)
+			v9 = i32(0)
+			v7 = int32(bits.TrailingZeros32(uint32(v5)))
+			if v7 != 0 {
+				goto l18
+			}
+			v6 = v5
+			goto l19
+		l18:
+			v10 = v7 | i32(32)
+			v6 = v5
+		l16:
+			v6 = i32_shl(v9<<1, v7^i32(-1)) | i32_shr_u(v6, v7)
+			v9 = i32_shr_u(v9, v7)
+		l19:
+			v1 = v10 + v1
+			v5 = v9
+			goto l20
+		l14:
+			v9 = v1 + i32(-1)
+			t8 := v0
+			t9 := v4
+			v1 = v1 + i32(-2)
+			t10 := int32(load32(m.memory, uint64(uint32(t9+v1<<2))))
+			t11 := t8 - t10
+			t12 := v2
+			t13 := v3
+			v7 = int32(uint32(v6) >> 30)
+			v6 = v7<<31 | v6<<1&i32(0x7ffffffe) ^ i32(3)
+			t14 := v6
+			v5 = v5<<2 | v7
+			m._trinkle(t11, t12, t13, t14, int32(uint32(v5)>>1), v9, i32(1), v4)
+			t15 := v0
+			t16 := v2
+			t17 := v3
+			v6 = v6<<1 | i32(1)
+			m._trinkle(t15, t16, t17, v6, v5, v1, i32(1), v4)
 		}
-		v9 = v7 + i32(32)
-		goto l14
-	l14:
-		v7 = v9 + i32(-32)
-		v8 = i32(0)
-	l15:
-		v6 = i32_shl(v8, i32(32)-v7) | i32_shr_u(v5, v7)
-		v1 = v9 + v1
-		v5 = i32_shr_u(v8, v7)
-	l16:
-		v0 = v0 + v10
+	l20:
+		v0 = v0 + v8
 		if v1 != i32(1) {
-			goto l17
+			goto l21
 		}
 		if v6 != i32(1) {
-			goto l17
+			goto l21
 		}
 		if v5 != 0 {
-			goto l17
+			goto l21
 		}
 	}
 l0:
@@ -81231,136 +81260,136 @@ l0:
 	m.memory[uint64(uint32(v2+t6))] = byte(v3)
 }
 func (m *Module) _sift(v0, v1, v2, v3, v4 int32) {
-	var v5, v6, v7, v8, v9, v10, v11, v12 int32
+	var v5, v6, v7, v8, v9, v10, v11 int32
 	t0 := m.___stack_pointer
-	v5 = t0 - i32(496)
+	v5 = t0 - i32(512)
 	m.___stack_pointer = v5
 	store32(m.memory, uint64(uint32(v5)), uint32(v0))
 	if v3 <= i32(1) {
 		goto l0
 	}
 	v6 = i32(0) - v1
-	v7 = v5 | i32(4)
-	v8 = i32(1)
-	v9 = v0
+	v7 = i32(1)
 l3:
 	{
 		{
-			t1 := v0
-			v9 = v9 + v6
-			t2 := v9
-			t3 := v4
-			v10 = v3 + i32(-2)
-			t4 := int32(load32(m.memory, uint64(uint32(t3+v10<<2))))
-			v11 = t2 - t4
-			t5 := m.t0[uint(v2)].(func(int32, int32) int32)(t1, v11)
-			if t5 < i32(0) {
+			t1 := int32(load32(m.memory, uint64(uint32(v5))))
+			v8 = t1
+			t2 := v8
+			v0 = v0 + v6
+			t3 := v0
+			t4 := v4
+			v9 = v3 + i32(-2)
+			t5 := int32(load32(m.memory, uint64(uint32(t4+v9<<2))))
+			v10 = t3 - t5
+			t6 := m.t0[uint(v2)].(func(int32, int32) int32)(t2, v10)
+			if t6 < i32(0) {
 				goto l1
 			}
-			t6 := m.t0[uint(v2)].(func(int32, int32) int32)(v0, v9)
-			if t6 > i32(-1) {
+			t7 := m.t0[uint(v2)].(func(int32, int32) int32)(v8, v0)
+			if t7 > i32(-1) {
 				goto l2
 			}
 		}
 	l1:
-		t7 := m.t0[uint(v2)].(func(int32, int32) int32)(v11, v9)
-		t8 := v7
-		t9 := v11
-		t10 := v9
-		var p11 int32
-		if t7 > i32(-1) {
-			p11 = 1
+		t8 := m.t0[uint(v2)].(func(int32, int32) int32)(v10, v0)
+		t9 := v5 + v7&i32(63)<<2
+		t10 := v10
+		t11 := v0
+		var p12 int32
+		if t8 > i32(-1) {
+			p12 = 1
 		}
-		v12 = p11
-		p12 := t10
-		if v12 != 0 {
-			p12 = t9
+		v8 = p12
+		p13 := t11
+		if v8 != 0 {
+			p13 = t10
 		}
-		v9 = p12
-		store32(m.memory, uint64(uint32(t8)), uint32(v9))
-		v7 = v7 + i32(4)
-		v8 = v8 + i32(1)
-		p13 := v10
-		if v12 != 0 {
-			p13 = v3 + i32(-1)
+		v0 = p13
+		store32(m.memory, uint64(uint32(t9)), uint32(v0))
+		v7 = v7 + i32(1)
+		p14 := v9
+		if v8 != 0 {
+			p14 = v3 + i32(-1)
 		}
-		v3 = p13
+		v3 = p14
 		if v3 > i32(1) {
 			goto l3
 		}
 	}
 l2:
-	if uint32(v8) < uint32(i32(2)) {
+	v0 = v7 & i32(63)
+	if uint32(v0) < uint32(i32(2)) {
 		goto l0
 	}
-	v4 = v5 + v8<<2
-	store32(m.memory, uint64(uint32(v4)), uint32(v5+i32(240)))
+	v11 = v5 + v0<<2
+	store32(m.memory, uint64(uint32(v11)), uint32(v5+i32(256)))
 	if v1 == 0 {
 		goto l0
 	}
-	v12 = v8 & i32(-2)
-	v0 = v8 & i32(1)
+	v4 = v7 & i32(62)
+	v6 = v7 & i32(1)
 l10:
 	{
-		t14 := int32(load32(m.memory, uint64(uint32(v5))))
-		v7 = t14
+		t15 := int32(load32(m.memory, uint64(uint32(v5))))
+		v7 = t15
 		{
-			p15 := i32(256)
+			p16 := i32(256)
 			if uint32(v1) < uint32(i32(256)) {
-				p15 = v1
+				p16 = v1
 			}
-			v3 = p15
-			var p16 int32
+			v3 = p16
+			var p17 int32
 			if v3 == 0 {
-				p16 = 1
+				p17 = 1
 			}
-			v2 = p16
+			v2 = p17
 			if v2 != 0 {
 				goto l4
 			}
-			t17 := int32(load32(m.memory, uint64(uint32(v4))))
-			memory_copy(m.memory, uint32(t17), uint32(v7), uint32(v3))
+			t18 := int32(load32(m.memory, uint64(uint32(v11))))
+			memory_copy(m.memory, uint32(t18), uint32(v7), uint32(v3))
 		}
 	l4:
-		v9 = v5
-		v8 = v12
+		v0 = v5
+		v9 = v4
 	l7:
 		{
-			v10 = v9 + i32(4)
-			t18 := int32(load32(m.memory, uint64(uint32(v10))))
-			v11 = t18
+			v8 = v0 + i32(4)
+			t19 := int32(load32(m.memory, uint64(uint32(v8))))
+			v10 = t19
 			if v2 != 0 {
 				goto l5
 			}
-			memory_copy(m.memory, uint32(v7), uint32(v11), uint32(v3))
+			memory_copy(m.memory, uint32(v7), uint32(v10), uint32(v3))
 		l5:
-			store32(m.memory, uint64(uint32(v9)), uint32(v7+v3))
-			v9 = v9 + i32(8)
-			t19 := int32(load32(m.memory, uint64(uint32(v9))))
-			v7 = t19
+			store32(m.memory, uint64(uint32(v0)), uint32(v7+v3))
+			v0 = v0 + i32(8)
+			t20 := int32(load32(m.memory, uint64(uint32(v0))))
+			v7 = t20
 			if v2 != 0 {
 				goto l6
 			}
-			memory_copy(m.memory, uint32(v11), uint32(v7), uint32(v3))
+			memory_copy(m.memory, uint32(v10), uint32(v7), uint32(v3))
 		l6:
-			store32(m.memory, uint64(uint32(v10)), uint32(v11+v3))
-			v8 = v8 + i32(-2)
-			if v8 != 0 {
+			store32(m.memory, uint64(uint32(v8)), uint32(v10+v3))
+			v9 = v9 + i32(-2)
+			if v9 != 0 {
 				goto l7
 			}
 		}
-		if v0 == 0 {
+		if v6 == 0 {
 			goto l8
 		}
 		{
 			if v2 != 0 {
 				goto l9
 			}
-			t20 := int32(load32(m.memory, uint64(uint32(v9))+4))
-			memory_copy(m.memory, uint32(v7), uint32(t20), uint32(v3))
+			t21 := int32(load32(m.memory, uint64(uint32(v0))+4))
+			memory_copy(m.memory, uint32(v7), uint32(t21), uint32(v3))
 		}
 	l9:
-		store32(m.memory, uint64(uint32(v9)), uint32(v7+v3))
+		store32(m.memory, uint64(uint32(v0)), uint32(v7+v3))
 	l8:
 		v1 = v1 - v3
 		if v1 != 0 {
@@ -81368,12 +81397,12 @@ l10:
 		}
 	}
 l0:
-	m.___stack_pointer = v5 + i32(496)
+	m.___stack_pointer = v5 + i32(512)
 }
 func (m *Module) _trinkle(v0, v1, v2, v3, v4, v5, v6, v7 int32) {
 	var v8, v9, v10, v11, v12, v13, v14, v15, v16 int32
 	t0 := m.___stack_pointer
-	v8 = t0 - i32(496)
+	v8 = t0 - i32(512)
 	m.___stack_pointer = v8
 	store32(m.memory, uint64(uint32(v8)), uint32(v0))
 	{
@@ -81414,218 +81443,221 @@ func (m *Module) _trinkle(v0, v1, v2, v3, v4, v5, v6, v7 int32) {
 		}
 	l2:
 		store32(m.memory, uint64(uint32(v8))+4, uint32(v10))
-		v9 = int32(bits.TrailingZeros32(uint32(v3 + i32(-1))))
-		if v9 == 0 {
+		if v3 == i32(1) {
 			goto l4
 		}
-		v6 = i32(32)
-		if uint32(v9) > uint32(i32(31)) {
-			goto l5
-		}
-		v6 = v9
-		v12 = v4
-		v4 = v3
-		goto l6
+		v6 = v4
+		v12 = int32(bits.TrailingZeros32(uint32(v3 + i32(-1))))
+		v9 = v12
+		goto l5
 	l4:
-		v6 = int32(bits.TrailingZeros32(uint32(v4)))
-		if v6 == 0 {
+		if v4 != 0 {
+			goto l6
+		}
+		v12 = i32(0)
+		v6 = i32(0)
+		v3 = i32(1)
+		v9 = i32(0)
+		goto l5
+	l6:
+		v12 = i32(32)
+		v6 = i32(0)
+		v9 = int32(bits.TrailingZeros32(uint32(v4)))
+		if v9 == 0 {
 			goto l7
 		}
-		v6 = v6 + i32(32)
+		v12 = v9 | i32(32)
+		v3 = v4
 	l5:
-		v9 = v6 + i32(-32)
+		v4 = i32_shl(v6<<1, v9^i32(-1)) | i32_shr_u(v3, v9)
+		v6 = i32_shr_u(v6, v9)
+	l7:
+		v5 = v12 + v5
+		if v4 != i32(1) {
+			goto l8
+		}
+		if v6 == 0 {
+			goto l9
+		}
+	l8:
+		v9 = i32(2)
+	l19:
+		{
+			t7 := v10
+			v3 = v7 + v5<<2
+			t8 := int32(load32(m.memory, uint64(uint32(v3))))
+			v0 = t7 - t8
+			t9 := int32(load32(m.memory, uint64(uint32(v8))))
+			t10 := m.t0[uint(v2)].(func(int32, int32) int32)(v0, t9)
+			if t10 >= i32(1) {
+				goto l10
+			}
+			v0 = v10
+			goto l11
+		}
+	l10:
+		{
+			if v5 < i32(2) {
+				goto l12
+			}
+			t11 := int32(load32(m.memory, uint64(uint32(v3+i32(-8)))))
+			v3 = t11
+			{
+				v12 = v10 + v11
+				t12 := m.t0[uint(v2)].(func(int32, int32) int32)(v12, v0)
+				if t12 <= i32(-1) {
+					t13 := m.t0[uint(v2)].(func(int32, int32) int32)(v12-v3, v0)
+					if t13 <= i32(-1) {
+						goto l12
+					}
+					v0 = v10
+					goto l11
+				}
+				v0 = v10
+				goto l11
+			}
+		}
+	l12:
+		store32(m.memory, uint64(uint32(v8+v9&i32(63)<<2)), uint32(v0))
+		if v4 == i32(1) {
+			goto l14
+		}
+		v3 = v6
+		v12 = int32(bits.TrailingZeros32(uint32(v4 + i32(-1))))
+		v10 = v12
+		goto l15
+	l14:
+		if v6 != 0 {
+			goto l16
+		}
+		v4 = i32(1)
 		v12 = i32(0)
-		goto l6
+		v3 = i32(0)
+		v10 = i32(0)
+		goto l15
+	l16:
+		v12 = i32(32)
+		v3 = i32(0)
+		v10 = int32(bits.TrailingZeros32(uint32(v6)))
+		if v10 != 0 {
+			goto l17
+		}
+		v4 = v6
+		goto l18
+	l17:
+		v12 = v10 | i32(32)
+		v4 = v6
+	l15:
+		v4 = i32_shl(v3<<1, v10^i32(-1)) | i32_shr_u(v4, v10)
+		v3 = i32_shr_u(v3, v10)
+	l18:
+		v9 = v9 + i32(1)
+		v5 = v12 + v5
+		v10 = v0
+		v6 = v3
+		if v4 != i32(1) {
+			goto l19
+		}
+		v10 = v0
+		v6 = v3
+		if v3 != 0 {
+			goto l19
+		}
+	l11:
+		v4 = v9 & i32(63)
+		if uint32(v4) < uint32(i32(2)) {
+			goto l3
+		}
+		goto l20
 	}
 l1:
 	if v6 != 0 {
-		goto l8
+		goto l21
 	}
-l3:
-	v13 = v0
-	goto l9
-l7:
-	v6 = i32(0)
-	v12 = v4
-	v4 = v3
-	v9 = i32(0)
-l6:
-	v5 = v6 + v5
-	v6 = i32_shr_u(v12, v9)
-	v12 = i32_shl(v12, i32(32)-v9) | i32_shr_u(v4, v9)
-	if v12 != i32(1) {
-		goto l10
-	}
-	if v6 == 0 {
-		goto l11
-	}
-l10:
-	v4 = v8 | i32(8)
-	v14 = i32(2)
+	goto l3
+l9:
+	v4 = i32(2)
+	v0 = v10
 l20:
-	{
-		t7 := v10
-		v3 = v7 + v5<<2
-		t8 := int32(load32(m.memory, uint64(uint32(v3))))
-		v13 = t7 - t8
-		t9 := m.t0[uint(v2)].(func(int32, int32) int32)(v13, v0)
-		if t9 >= i32(1) {
-			goto l12
-		}
-		v13 = v10
-		goto l13
-	}
-l12:
-	{
-		if v5 < i32(2) {
-			goto l14
-		}
-		t10 := int32(load32(m.memory, uint64(uint32(v3+i32(-8)))))
-		v3 = t10
-		{
-			v9 = v10 + v11
-			t11 := m.t0[uint(v2)].(func(int32, int32) int32)(v9, v13)
-			if t11 <= i32(-1) {
-				t12 := m.t0[uint(v2)].(func(int32, int32) int32)(v9-v3, v13)
-				if t12 <= i32(-1) {
-					goto l14
-				}
-				v13 = v10
-				goto l13
-			}
-			v13 = v10
-			goto l13
-		}
-	}
-l14:
-	store32(m.memory, uint64(uint32(v4)), uint32(v13))
-	v3 = int32(bits.TrailingZeros32(uint32(v12 + i32(-1))))
-	if v3 != 0 {
-		v10 = i32(32)
-		if uint32(v3) >= uint32(i32(32)) {
-			goto l18
-		}
-		v10 = v3
-		v9 = v6
-		v6 = v12
-		goto l19
-	}
-	v3 = int32(bits.TrailingZeros32(uint32(v6)))
-	if v3 == 0 {
-		v10 = i32(0)
-		v9 = v6
-		v6 = v12
-		v3 = i32(0)
-		goto l19
-	}
-	v10 = v3 + i32(32)
-	goto l18
-l18:
-	v3 = v10 + i32(-32)
-	v9 = i32(0)
-l19:
-	v12 = i32_shr_u(v6, v3)
-	v14 = v14 + i32(1)
-	v4 = v4 + i32(4)
-	v5 = v10 + v5
-	v6 = i32_shr_u(v9, v3)
-	v10 = v13
-	v12 = v12 | i32_shl(v9, i32(32)-v3)
-	if v12 != i32(1) {
-		goto l20
-	}
-	v10 = v13
-	if v6 != 0 {
-		goto l20
-	}
-l13:
-	if uint32(v14) < uint32(i32(2)) {
-		goto l9
-	}
-	goto l21
-l11:
-	v14 = i32(2)
-	v13 = v10
-l21:
-	v15 = v8 + v14<<2
-	store32(m.memory, uint64(uint32(v15)), uint32(v8+i32(240)))
+	v13 = v8 + v4<<2
+	store32(m.memory, uint64(uint32(v13)), uint32(v8+i32(256)))
 	if v1 == 0 {
-		goto l9
+		goto l3
 	}
-	v11 = v14 & i32(-2)
-	v16 = v14 & i32(1)
-	v14 = v1
+	v14 = v4 & i32(62)
+	v15 = v4 & i32(1)
+	v16 = v1
 l28:
 	{
-		t13 := int32(load32(m.memory, uint64(uint32(v8))))
-		v10 = t13
+		t14 := int32(load32(m.memory, uint64(uint32(v8))))
+		v10 = t14
 		{
-			p14 := i32(256)
-			if uint32(v14) < uint32(i32(256)) {
-				p14 = v14
+			p15 := i32(256)
+			if uint32(v16) < uint32(i32(256)) {
+				p15 = v16
 			}
-			v0 = p14
-			var p15 int32
-			if v0 == 0 {
-				p15 = 1
+			v3 = p15
+			var p16 int32
+			if v3 == 0 {
+				p16 = 1
 			}
-			v4 = p15
-			if v4 != 0 {
+			v9 = p16
+			if v9 != 0 {
 				goto l22
 			}
-			t16 := int32(load32(m.memory, uint64(uint32(v15))))
-			memory_copy(m.memory, uint32(t16), uint32(v10), uint32(v0))
+			t17 := int32(load32(m.memory, uint64(uint32(v13))))
+			memory_copy(m.memory, uint32(t17), uint32(v10), uint32(v3))
 		}
 	l22:
-		v3 = v8
-		v9 = v11
+		v4 = v8
+		v12 = v14
 	l25:
 		{
-			v12 = v3 + i32(4)
-			t17 := int32(load32(m.memory, uint64(uint32(v12))))
-			v6 = t17
-			if v4 != 0 {
+			v11 = v4 + i32(4)
+			t18 := int32(load32(m.memory, uint64(uint32(v11))))
+			v6 = t18
+			if v9 != 0 {
 				goto l23
 			}
-			memory_copy(m.memory, uint32(v10), uint32(v6), uint32(v0))
+			memory_copy(m.memory, uint32(v10), uint32(v6), uint32(v3))
 		l23:
-			store32(m.memory, uint64(uint32(v3)), uint32(v10+v0))
-			v3 = v3 + i32(8)
-			t18 := int32(load32(m.memory, uint64(uint32(v3))))
-			v10 = t18
-			if v4 != 0 {
+			store32(m.memory, uint64(uint32(v4)), uint32(v10+v3))
+			v4 = v4 + i32(8)
+			t19 := int32(load32(m.memory, uint64(uint32(v4))))
+			v10 = t19
+			if v9 != 0 {
 				goto l24
 			}
-			memory_copy(m.memory, uint32(v6), uint32(v10), uint32(v0))
+			memory_copy(m.memory, uint32(v6), uint32(v10), uint32(v3))
 		l24:
-			store32(m.memory, uint64(uint32(v12)), uint32(v6+v0))
-			v9 = v9 + i32(-2)
-			if v9 != 0 {
+			store32(m.memory, uint64(uint32(v11)), uint32(v6+v3))
+			v12 = v12 + i32(-2)
+			if v12 != 0 {
 				goto l25
 			}
 		}
-		if v16 == 0 {
+		if v15 == 0 {
 			goto l26
 		}
 		{
-			if v4 != 0 {
+			if v9 != 0 {
 				goto l27
 			}
-			t19 := int32(load32(m.memory, uint64(uint32(v3))+4))
-			memory_copy(m.memory, uint32(v10), uint32(t19), uint32(v0))
+			t20 := int32(load32(m.memory, uint64(uint32(v4))+4))
+			memory_copy(m.memory, uint32(v10), uint32(t20), uint32(v3))
 		}
 	l27:
-		store32(m.memory, uint64(uint32(v3)), uint32(v10+v0))
+		store32(m.memory, uint64(uint32(v4)), uint32(v10+v3))
 	l26:
-		v14 = v14 - v0
-		if v14 != 0 {
+		v16 = v16 - v3
+		if v16 != 0 {
 			goto l28
 		}
 	}
-l9:
-	m._sift(v13, v1, v2, v5, v7)
-l8:
-	m.___stack_pointer = v8 + i32(496)
+l3:
+	m._sift(v0, v1, v2, v5, v7)
+l21:
+	m.___stack_pointer = v8 + i32(512)
 }
 func (m *Module) _dlmalloc(v0 int32) int32 {
 	var v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11 int32
@@ -84064,6 +84096,11 @@ func i32_shr_u(x, y int32) int32 {
 //go:nosplit
 func i64_shl(x, y int64) int64 {
 	return x << (y & 63)
+}
+
+//go:nosplit
+func i64_shr_u(x, y int64) int64 {
+	return int64(uint64(x) >> (y & 63))
 }
 
 //go:nosplit
